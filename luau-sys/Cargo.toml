@@ -18,6 +18,6 @@ vm = ['glue']
 [dependencies]
 
 [build-dependencies]
-bindgen = "~0.69.1"
+bindgen = { path = '../../rust-bindgen/bindgen' }
 cmake = "~0.1.46"
 cc = "^1.0.71"

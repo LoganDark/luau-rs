@@ -24,17 +24,27 @@ Luau::CompileOptions gluaC_compopt2luau(const gluau_CompileOpts &opts) {
 	return {
 		.optimizationLevel = opts.optimizationLevel,
 		.debugLevel = opts.debugLevel,
+		.typeInfoLevel = opts.typeInfoLevel,
 		.coverageLevel = opts.coverageLevel,
 		.vectorLib = opts.vectorLib,
 		.vectorCtor = opts.vectorCtor,
-		.mutableGlobals = opts.mutableGlobals
+		.vectorType = opts.vectorType,
+		.vectorPrecision = opts.vectorPrecision,
+		.mutableGlobals = opts.mutableGlobals,
+		.userdataTypes = opts.userdataTypes,
+		.librariesWithKnownMembers = opts.librariesWithKnownMembers,
+		.libraryMemberTypeCb = opts.libraryMemberTypeCb,
+		.libraryMemberConstantCb = opts.libraryMemberConstantCb,
+		.disabledBuiltins = opts.disabledBuiltins
 	};
 }
 
 Luau::ParseOptions gluaC_parseopt2luau(const gluau_ParseOpts &opts) {
 	return {
 		.allowDeclarationSyntax = opts.allowDeclarationSyntax,
-		.captureComments = opts.captureComments
+		.captureComments = opts.captureComments,
+		.storeCstData = opts.storeCstData,
+		.noErrorLimit = opts.noErrorLimit
 	};
 }
 

@@ -31,6 +31,8 @@ pub mod closure;
 pub mod userdata;
 pub mod thread;
 pub mod buffer;
+pub mod class;
+pub mod object;
 
 #[derive(Debug)]
 #[repr(transparent)]

@@ -17,14 +17,14 @@ use std::cell::UnsafeCell;
 use std::ops::{Deref, DerefMut};
 use std::ptr::NonNull;
 
-use luau_sys::luau::Table;
+use luau_sys::luau::LuaTable;
 
 #[derive(Debug)]
 #[repr(transparent)]
-pub struct RawTable(UnsafeCell<Table>);
+pub struct RawTable(UnsafeCell<LuaTable>);
 
 impl Deref for RawTable {
-	type Target = Table;
+	type Target = LuaTable;
 	fn deref(&self) -> &Self::Target { unsafe { &*self.0.get() } }
 }
 
@@ -33,8 +33,8 @@ impl DerefMut for RawTable {
 }
 
 impl RawTable {
-	pub fn from(ptr: *mut Table) -> Option<NonNull<Self>> { NonNull::new(ptr).map(NonNull::cast) }
-	pub unsafe fn from_unchecked(ptr: *mut Table) -> NonNull<Self> { NonNull::new_unchecked(ptr).cast() }
+	pub fn from(ptr: *mut LuaTable) -> Option<NonNull<Self>> { NonNull::new(ptr).map(NonNull::cast) }
+	pub unsafe fn from_unchecked(ptr: *mut LuaTable) -> NonNull<Self> { NonNull::new_unchecked(ptr).cast() }
 
-	pub fn ptr(&self) -> *mut Table { self.0.get() }
+	pub fn ptr(&self) -> *mut LuaTable { self.0.get() }
 }

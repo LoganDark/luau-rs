@@ -19,12 +19,14 @@ use crate::vm::error::LResult;
 use crate::vm::raw::value::RawValue;
 use crate::vm::value::boolean::Boolean;
 use crate::vm::value::buffer::Buffer;
+use crate::vm::value::class::Class;
 use crate::vm::value::closure::Closure;
 use crate::vm::value::dynamic::Dynamic;
 use crate::vm::value::gc::Datatype;
 use crate::vm::value::lightuserdata::LightUserdata;
 use crate::vm::value::nil::Nil;
 use crate::vm::value::number::Number;
+use crate::vm::value::object::Object;
 use crate::vm::value::string::LString;
 use crate::vm::value::table::Table;
 use crate::vm::value::thread::Thread;
@@ -43,6 +45,8 @@ pub mod closure;
 pub mod userdata;
 pub mod thread;
 pub mod buffer;
+pub mod class;
+pub mod object;
 pub mod dynamic;
 
 #[derive(Debug)]
@@ -82,4 +86,6 @@ impl<'a> LuauValue<'a, Dynamic<'a>> {
 	pub fn get_userdata(&self, thread: &'a Thread<'a>) -> Option<LResult<'a, LuauValue<'a, Userdata<'a>>>> { self.inner.get_userdata().map(|inner| LuauValue::new(thread, inner)) }
 	pub fn get_thread(&self, thread: &'a Thread<'a>) -> Option<LResult<'a, LuauValue<'a, Thread<'a>>>> { self.inner.get_thread().map(|inner| LuauValue::new(thread, inner)) }
 	pub fn get_buffer(&self, thread: &'a Thread<'a>) -> Option<LResult<'a, LuauValue<'a, Buffer<'a>>>> { self.inner.get_buffer().map(|inner| LuauValue::new(thread, inner)) }
+	pub fn get_class(&self, thread: &'a Thread<'a>) -> Option<LResult<'a, LuauValue<'a, Class<'a>>>> { self.inner.get_class().map(|inner| LuauValue::new(thread, inner)) }
+	pub fn get_object(&self, thread: &'a Thread<'a>) -> Option<LResult<'a, LuauValue<'a, Object<'a>>>> { self.inner.get_object().map(|inner| LuauValue::new(thread, inner)) }
 }

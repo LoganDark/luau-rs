@@ -36,7 +36,9 @@ impl Default for ParseOptions {
 	fn default() -> Self {
 		Self(gluau_ParseOpts {
 			allowDeclarationSyntax: false,
-			captureComments: false
+			captureComments: false,
+			storeCstData: false,
+			noErrorLimit: false
 		})
 	}
 }
@@ -56,12 +58,32 @@ impl ParseOptions {
 		self
 	}
 
+	/// Sets whether to store CST data during parsing.
+	pub fn set_store_cst_data(&mut self, value: bool) -> &mut Self {
+		self.0.storeCstData = value;
+		self
+	}
+
+	/// Sets whether to disable the parser error limit.
+	pub fn set_no_error_limit(&mut self, value: bool) -> &mut Self {
+		self.0.noErrorLimit = value;
+		self
+	}
+
 	pub fn allow_declaration_syntax(&self) -> bool {
 		self.0.allowDeclarationSyntax
 	}
 
 	pub fn capture_comments(&self) -> bool {
 		self.0.captureComments
+	}
+
+	pub fn store_cst_data(&self) -> bool {
+		self.0.storeCstData
+	}
+
+	pub fn no_error_limit(&self) -> bool {
+		self.0.noErrorLimit
 	}
 }
 

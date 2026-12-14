@@ -57,18 +57,47 @@ struct gluau_CompileResult {
 	union gluau_CompileUnion data;
 };
 
+// opaque; only ever handed to a gluau_LibraryMemberConstantCallback, which is
+// supposed to pass it to one of Luau's setCompileConstant*** functions (or to
+// one of the luau_set_compile_constant_*** functions from luacode.h)
+typedef void* gluau_CompileConstant;
+
+// return a type identifier for a global library member
+// values are defined by 'enum LuauBytecodeType' in Bytecode.h
+typedef int (*gluau_LibraryMemberTypeCallback)(const char* library, const char* member);
+
+// setup a value of a constant for a global library member
+typedef void (*gluau_LibraryMemberConstantCallback)(const char* library, const char* member, gluau_CompileConstant* constant);
+
+// Note: this structure mirrors Luau::CompileOptions from Luau/Compiler.h (and
+// therefore also lua_CompileOptions from luacode.h), keep the fields in sync!
 struct gluau_CompileOpts {
 	int optimizationLevel;
 	int debugLevel;
+	int typeInfoLevel;
 	int coverageLevel;
 	const char* vectorLib;
 	const char* vectorCtor;
-	const char** mutableGlobals;
+	const char* vectorType;
+	int vectorPrecision;
+	const char* const* mutableGlobals;
+	const char* const* userdataTypes;
+	const char* const* librariesWithKnownMembers;
+	gluau_LibraryMemberTypeCallback libraryMemberTypeCb;
+	gluau_LibraryMemberConstantCallback libraryMemberConstantCb;
+	const char* const* disabledBuiltins;
 };
 
+// Note: this structure mirrors Luau::ParseOptions from Luau/ParseOptions.h,
+// keep the fields in sync!
+//
+// parseFragment is missing because it is made out of C++ containers that point
+// into an existing AST, so there is no way to describe one from here
 struct gluau_ParseOpts {
 	bool allowDeclarationSyntax;
 	bool captureComments;
+	bool storeCstData;
+	bool noErrorLimit;
 };
 
 GLUE_API struct gluau_CompileResult gluau_compile(struct gluau_Buffer source, struct gluau_CompileOpts compile_opts, struct gluau_ParseOpts parse_opts);

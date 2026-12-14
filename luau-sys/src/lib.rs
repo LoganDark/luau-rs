@@ -15,12 +15,15 @@
 
 #![allow(non_camel_case_types, non_upper_case_globals, non_snake_case, improper_ctypes)]
 
+// the build script only generates this for the features that have any headers
+#[cfg(any(feature = "ast", feature = "vm"))]
 pub mod luau {
 	include!(concat!(env!("OUT_DIR"), "/luau.rs"));
 }
 
 #[cfg(any(feature = "glue"))]
 pub mod glue {
+	#[cfg(any(feature = "ast", feature = "vm"))]
 	#[allow(unused_imports)]
 	use super::luau::*;
 

@@ -33,7 +33,7 @@ available will depend on which crate features you have enabled:
 
   Does not depend on any other feature.
 
-This crate compiles on Windows and Linux, and should compile on macOS as well.
+This crate compiles on macOS, Linux, and Windows.
 
 **Warning: Compilation is very, very slow on Windows. This is likely due to two
 things:**

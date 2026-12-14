@@ -57,10 +57,18 @@ impl Default for CompileOptions {
 		Self(gluau_CompileOpts {
 			optimizationLevel: 1,
 			debugLevel: 1,
+			typeInfoLevel: 0,
 			coverageLevel: 0,
 			vectorLib: std::ptr::null(),
 			vectorCtor: std::ptr::null(),
-			mutableGlobals: std::ptr::null_mut()
+			vectorType: std::ptr::null(),
+			vectorPrecision: 0,
+			mutableGlobals: std::ptr::null(),
+			userdataTypes: std::ptr::null(),
+			librariesWithKnownMembers: std::ptr::null(),
+			libraryMemberTypeCb: None,
+			libraryMemberConstantCb: None,
+			disabledBuiltins: std::ptr::null()
 		})
 	}
 }

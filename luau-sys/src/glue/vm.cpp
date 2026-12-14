@@ -46,7 +46,7 @@ GLUE_API enum lua_Status gluauS_newlstr(struct lua_State* L, const char* str, si
 	return protect(L, result, luaS_newlstr, L, str, len);
 }
 
-GLUE_API enum lua_Status gluauH_new(struct lua_State* L, int narray, int lnhash, struct Table* &result) {
+GLUE_API enum lua_Status gluauH_new(struct lua_State* L, int narray, int lnhash, struct LuaTable* &result) {
 	return protect(L, result, luaH_new, L, narray, lnhash);
 }
 
@@ -58,7 +58,7 @@ GLUE_API enum lua_Status gluau_newthread(struct lua_State* L, struct lua_State* 
 	return protect(L, result, lua_newthread, L);
 }
 
-GLUE_API enum lua_Status gluauB_newbuffer(struct lua_State* L, size_t len, struct Buffer* &result) {
+GLUE_API enum lua_Status gluauB_newbuffer(struct lua_State* L, size_t len, Buffer* &result) {
 	return protect(L, result, luaB_newbuffer, L, len);
 }
 

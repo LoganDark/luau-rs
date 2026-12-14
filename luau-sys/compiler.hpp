@@ -14,5 +14,9 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 #include "Luau/Compiler.h"
+#include "luacode.h"
+
 #include "Luau/Bytecode.h"
+#include "Luau/BytecodeUtils.h"
+#include "Luau/BytecodeWire.h"
 #include "Luau/BytecodeBuilder.h"

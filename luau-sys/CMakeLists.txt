@@ -15,7 +15,7 @@
 
 # This file only exists for CLion analysis; it is not meant to be actually built
 
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.10)
 project(luau-sys LANGUAGES CXX)
 
 add_subdirectory(luau)
@@ -38,11 +38,11 @@ target_compile_features(luau-sys.glue-compiler PUBLIC cxx_std_17)
 target_compile_features(luau-sys.glue-analysis PUBLIC cxx_std_17)
 target_compile_features(luau-sys.glue-vm PUBLIC cxx_std_17)
 
-target_link_libraries(luau-sys.ast PUBLIC Luau.VM)
-target_link_libraries(luau-sys.vm PUBLIC Luau.VM)
-target_link_libraries(luau-sys.compiler PUBLIC Luau.VM)
-target_link_libraries(luau-sys.glue-common PUBLIC Luau.AST Luau.Compiler Luau.Analysis Luau.VM)
-target_link_libraries(luau-sys.glue-ast PUBLIC luau-sys.glue-common Luau.AST)
+target_link_libraries(luau-sys.ast PUBLIC Luau.Ast)
+target_link_libraries(luau-sys.vm PUBLIC Luau.VM Luau.VM.Internals)
+target_link_libraries(luau-sys.compiler PUBLIC Luau.Compiler)
+target_link_libraries(luau-sys.glue-common PUBLIC Luau.Ast Luau.Compiler Luau.Analysis Luau.VM)
+target_link_libraries(luau-sys.glue-ast PUBLIC luau-sys.glue-common Luau.Ast)
 target_link_libraries(luau-sys.glue-compiler PUBLIC luau-sys.glue-common Luau.Compiler)
 target_link_libraries(luau-sys.glue-analysis PUBLIC luau-sys.glue-common Luau.Analysis)
-target_link_libraries(luau-sys.glue-vm PUBLIC luau-sys.glue-common Luau.VM)
+target_link_libraries(luau-sys.glue-vm PUBLIC luau-sys.glue-common Luau.VM Luau.VM.Internals)

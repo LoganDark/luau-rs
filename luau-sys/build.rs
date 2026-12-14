@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+#[cfg(feature = "glue")]
 #[allow(deprecated)]
 use bindgen::{CargoCallbacks, EnumVariation};
 
@@ -55,22 +56,29 @@ fn main() {
 		}
 
 		macro_rules! link {
-			($feat:literal, $module:literal) => {
-				#[cfg(feature = $feat)]
+			($feat:meta, $module:literal) => {
+				#[cfg($feat)]
 				println!(concat!("cargo:rustc-link-lib=static=Luau.", $module));
 			}
 		}
 
-		// link only to requested features
-		link!("ast", "Ast");
-		link!("compiler", "Compiler");
-		link!("analysis", "Analysis");
-		link!("vm", "VM");
+		// link only to requested features, plus whatever those depend on
+		// (see the target_link_libraries calls in luau/CMakeLists.txt)
+		link!(feature = "analysis", "Analysis");
+		link!(feature = "analysis", "Config");
+		link!(any(feature = "compiler", feature = "analysis"), "Compiler");
+		link!(any(feature = "compiler", feature = "analysis"), "Bytecode");
+		link!(any(feature = "ast", feature = "compiler", feature = "analysis"), "Ast");
+		link!(any(feature = "vm", feature = "analysis"), "VM");
+		link!(any(feature = "ast", feature = "compiler", feature = "analysis", feature = "vm"), "Common");
 	}
 
 	// link to C++ stdlib, unless we're on windows, which is special
-	#[cfg(not(target_os = "windows"))]
+	// Apple platforms only have libc++
+	#[cfg(not(any(target_os = "windows", target_vendor = "apple")))]
 	println!("cargo:rustc-link-lib=stdc++");
+	#[cfg(target_vendor = "apple")]
+	println!("cargo:rustc-link-lib=c++");
 
 	// generate bindings to what we can
 
@@ -79,19 +87,15 @@ fn main() {
 			.parse_callbacks(Box::new(CargoCallbacks::new()))
 			.clang_arg("-Iluau/Common/include")
 			.clang_arg("-Iluau/Ast/include")
+			.clang_arg("-Iluau/Bytecode/include")
 			.clang_arg("-Iluau/Compiler/include")
+			.clang_arg("-Iluau/Config/include")
 			.clang_arg("-Iluau/Analysis/include")
 			.clang_arg("-Iluau/VM/include")
 			.clang_arg("-Iluau/VM/src")
 			.clang_arg("-std=c++17")
-			.allowlist_var("LUA.*")
-			.allowlist_function("lua.*")
-			.allowlist_type("lua.*")
-			.allowlist_var("Luau::.*")
+			.allowlist_file("(.*[/\\\\])?luau[/\\\\].*")
 			.blocklist_item("Luau::list")
-			.allowlist_function("Luau::.*")
-			.allowlist_type("Luau::.*")
-			.allowlist_var("GCS.+|WHITE[01]BIT|BLACKBIT|FIXEDBIT|WHITEBITS")
 			.opaque_type("std::.*")
 			.opaque_type("Luau::DenseHash.*")
 			.default_enum_style(EnumVariation::Rust { non_exhaustive: false });
@@ -122,7 +126,9 @@ fn main() {
 		glue_cc
 			.flag("-Iluau/Common/include")
 			.flag("-Iluau/Ast/include")
+			.flag("-Iluau/Bytecode/include")
 			.flag("-Iluau/Compiler/include")
+			.flag("-Iluau/Config/include")
 			.flag("-Iluau/Analysis/include")
 			.flag("-Iluau/VM/include")
 			.flag("-Iluau/VM/src")
@@ -140,7 +146,9 @@ fn main() {
 			.clang_args([
 				"-Iluau/Common/include",
 				"-Iluau/Ast/include",
+				"-Iluau/Bytecode/include",
 				"-Iluau/Compiler/include",
+				"-Iluau/Config/include",
 				"-Iluau/Analysis/include",
 				"-Iluau/VM/include",
 				"-Iluau/VM/src",
@@ -152,6 +160,8 @@ fn main() {
 
 		macro_rules! glue {
 			($feat:literal) => {
+				// bindgen only tells cargo about the headers
+				println!(concat!("cargo:rerun-if-changed=src/glue/", $feat, ".cpp"));
 				glue_cc.file(concat!("src/glue/", $feat, ".cpp"));
 				glue_bindgen = glue_bindgen.header(concat!("src/glue/", $feat, ".h"));
 			}
@@ -186,5 +196,5 @@ fn main() {
 	// all should be good
 }
 
-#[cfg(not(any(feature = "ast", feature = "compiler", feature = "analysis", feature = "vm")))]
+#[cfg(not(any(feature = "link", feature = "glue")))]
 fn main() {}
